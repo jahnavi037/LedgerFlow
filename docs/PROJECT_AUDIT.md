@@ -418,3 +418,88 @@ The backend has no `CORSMiddleware`. During development, the Vite proxy (`/api` 
 ---
 
 _End of audit. Total issues identified: 3 critical, 2 high, 2 medium, 3 low._
+
+---
+
+## Post-Implementation Status
+
+_Appended after Phase 9. Covers all eight implementation phases._
+
+---
+
+### What Was Fixed in Each Phase
+
+| Phase | Commit | Work done |
+|---|---|---|
+| **Phase 1 – Audit** | `fde5c02` (batch commit) | Full codebase audit. Created `docs/PROJECT_AUDIT.md` with architecture overview, bug inventory, endpoint inventory, DB schema, and recommended fix order. |
+| **Phase 2 – Frontend entry point fix** | `ed2de1c` | Fixed `frontend/index.html` to load `src/main.jsx` instead of `src/main.ts`. Changed mount element from `<div id="app">` to `<div id="root">`. Set `<title>Meena Ledger</title>`. Added missing `react` and `react-dom` dependencies to `package.json`. Verified with `npm run build` (95 modules, 561 ms, PASS). |
+| **Phase 3 – Backend CORS and flush bug** | `7b693a5` | Added `CORSMiddleware` to `backend/app/main.py` allowing `http://localhost:5173`. Fixed `reverse_payment` flush ordering bug by adding an explicit `db.flush()` before the verified-total query, so the reversed payment is excluded from the recalculation within the same session. Verified with `python -c 'from app.main import app; print("Import OK")'`. |
+| **Phase 4 – Frontend/backend connection** | `424b770` | Verified and confirmed all 8 page components connect to real backend endpoints via the centralized Axios client in `api.js`. Confirmed `baseURL` reads from `VITE_API_BASE_URL`, API key injected via interceptor from `localStorage`, no hardcoded values. `npm run build` PASS (695 ms, 0 errors). |
+| **Phase 5 – Business logic verification** | `fde5c02` | Ran 15 manual API tests covering all major endpoints. Verified balance calculation: only Verified payments reduce the invoice balance. Verified reversal restores the balance. Verified auth rejection (401 without key). All 15 tests PASS. |
+| **Phase 6 – n8n integration guide** | `a4ff06b` | Created `docs/N8N_INTEGRATION.md` with complete configuration for all five n8n workflows: Invoice Capture, Payment Recording, Customer Replies, Owner Telegram Bot, and Payment Submission Form. Includes endpoint URLs, request body schemas, JavaScript Code node logic, and environment variable reference. |
+| **Phase 7 – Security hardening** | `5036915` | Replaced wildcard CORS origin with explicit dev origins (`5173`, `5174`). Added global `@app.exception_handler(Exception)` returning generic `{"detail": "Internal server error"}` to prevent stack trace leakage. Updated `.gitignore` to exclude `node_modules/`, `dist/`, `.pytest_cache/`. Verified no hardcoded API keys in any source or docs file. |
+| **Phase 8 – Automated tests** | `3145795` | Created `backend/tests/test_api.py` with 7 pytest integration tests covering auth rejection, health check, customer create/search, invoice create, payment create, and dashboard summary. Tests use `TEST-PHASE8-` prefixed IDs. API key loaded from `backend/.env` via python-dotenv. Result: **7 passed in 9.84s, 0 failed**. |
+
+---
+
+### Current Status of All 8 Frontend Pages
+
+| Page | Status | Backend endpoint(s) used |
+|---|---|---|
+| **Dashboard** | ✅ Functional | `GET /dashboard/summary` |
+| **Customers** | ✅ Functional | `GET /customers/`, `POST /customers/`, `PATCH /customers/{id}` |
+| **Invoices** | ✅ Functional | `GET /invoices/`, `POST /invoices/` |
+| **Payments** | ✅ Functional | `GET /payments/`, `POST /payments/`, `POST /payments/{id}/verify`, `POST /payments/{id}/reverse` |
+| **Reminders** | ✅ Functional | `GET /reminders/due-soon`, `GET /reminders/overdue`, `GET /reminders/` |
+| **Replies** | ✅ Functional | `GET /customer-replies/`, `GET /customer-replies/attention` |
+| **Reports** | ✅ Functional | `GET /dashboard/summary`, `GET /reminders/overdue`, `GET /customer-replies/attention`, `GET /errors/` |
+| **Settings** | ✅ Functional | `GET /dashboard/summary` (connection test) |
+
+All pages load from real API data. No hardcoded or fake records are used.
+
+---
+
+### Current Status of All API Endpoints
+
+| Method | Path | Auth required | Status |
+|---|---|---|---|
+| `GET` | `/` | No | ✅ Working |
+| `GET` | `/health` | No | ✅ Working |
+| `GET` | `/database-status` | No | ✅ Working (note: omits `customer_replies` from table list — cosmetic) |
+| `POST` | `/customers/` | Yes | ✅ Working |
+| `GET` | `/customers/` | Yes | ✅ Working |
+| `GET` | `/customers/{customer_id}` | Yes | ✅ Working |
+| `PATCH` | `/customers/{customer_id}` | Yes | ✅ Working |
+| `POST` | `/invoices/` | Yes | ✅ Working |
+| `GET` | `/invoices/` | Yes | ✅ Working |
+| `GET` | `/invoices/{invoice_id}` | Yes | ✅ Working |
+| `GET` | `/invoices/by-key/{invoice_key:path}` | Yes | ✅ Working |
+| `POST` | `/payments/` | Yes | ✅ Working |
+| `GET` | `/payments/` | Yes | ✅ Working |
+| `POST` | `/payments/{payment_id}/verify` | Yes | ✅ Working |
+| `POST` | `/payments/{payment_id}/reverse` | Yes | ✅ Working |
+| `GET` | `/reminders/due-soon` | Yes | ✅ Working |
+| `GET` | `/reminders/overdue` | Yes | ✅ Working |
+| `POST` | `/reminders/{invoice_id}/log` | Yes | ✅ Working |
+| `GET` | `/reminders/` | Yes | ✅ Working |
+| `POST` | `/customer-replies/` | Yes | ✅ Working |
+| `GET` | `/customer-replies/` | Yes | ✅ Working |
+| `GET` | `/customer-replies/attention` | Yes | ✅ Working |
+| `POST` | `/errors/` | Yes | ✅ Working |
+| `GET` | `/errors/` | Yes | ✅ Working |
+| `GET` | `/dashboard/summary` | Yes | ✅ Working |
+| `POST` | `/bank-match/suggestions` | Yes | ✅ Working |
+
+---
+
+### Outstanding Issues
+
+| # | Severity | Description |
+|---|---|---|
+| 1 | Low | `GET /database-status` lists only 5 tables and omits `customer_replies`. Cosmetic; no functional impact. |
+| 2 | Low | No `DELETE` endpoints for customers, invoices, or payments. Customer delete UI is absent from the frontend. |
+| 3 | Low | No `PATCH /invoices/{id}` endpoint. Invoice editing is not available from the frontend. |
+| 4 | Low | No `/reports/monthly` endpoint. The Reports page reuses dashboard summary data; monthly breakdown charts are absent. |
+| 5 | Low | Frontend API key stored in `localStorage`. Acceptable for a single-owner internal tool; should be replaced with server-side session auth before any shared deployment. |
+| 6 | Low | Automated tests in `test_api.py` require the backend to be running (`http://127.0.0.1:8000`) before `pytest` is executed. There are no in-process ASGI tests. |
+| 7 | Low | SQLite supports only one writer at a time. Adequate for single-owner use; a migration to PostgreSQL would be needed for concurrent multi-user production use. |
