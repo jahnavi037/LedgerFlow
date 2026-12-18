@@ -14,5 +14,14 @@ __pycache__/
 **/__pycache__/
 *.pyc
 
+# Node
+node_modules/
+
+# Build output
+dist/
+
+# Test cache
+.pytest_cache/
+
 # VS Code / Kiro
 .vscode/
