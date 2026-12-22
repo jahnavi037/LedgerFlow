@@ -74,7 +74,17 @@ export default function Customers() {
 
   const searchBar = (
     <form onSubmit={handleSearch} style={{ display: 'flex', gap: '8px' }}>
-      <label htmlFor="customer-search" style={{ display: 'none' }}>Search customers</label>
+      <label htmlFor="customer-search" style={{
+        position: 'absolute',
+        width: '1px',
+        height: '1px',
+        padding: 0,
+        margin: '-1px',
+        overflow: 'hidden',
+        clip: 'rect(0,0,0,0)',
+        whiteSpace: 'nowrap',
+        borderWidth: 0,
+      }}>Search customers</label>
       <input
         id="customer-search"
         style={{ ...inputStyle, width: '220px' }}
@@ -84,7 +94,7 @@ export default function Customers() {
       />
       <button type="submit" style={{
         background: 'var(--color-accent)',
-        color: '#fff',
+        color: 'var(--color-on-accent)',
         border: 'none',
         borderRadius: 'var(--radius-control)',
         padding: '8px 14px',
@@ -197,7 +207,7 @@ export default function Customers() {
               <div style={{ gridColumn: '1 / -1' }}>
                 <button type="submit" style={{
                   background: 'var(--color-accent)',
-                  color: '#fff',
+                  color: 'var(--color-on-accent)',
                   border: 'none',
                   borderRadius: 'var(--radius-control)',
                   padding: '9px 18px',

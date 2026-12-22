@@ -113,7 +113,7 @@ export default function Invoices() {
                 borderRight: s !== 'Paid' ? '1px solid var(--color-separator)' : 'none',
                 cursor: 'pointer',
                 background: filterStatus === s ? 'var(--color-accent)' : 'var(--color-surface)',
-                color: filterStatus === s ? '#fff' : 'var(--color-text)',
+                color: filterStatus === s ? 'var(--color-on-accent)' : 'var(--color-text)',
                 transition: 'background var(--transition-default), color var(--transition-default)',
               }}
             >
@@ -210,7 +210,7 @@ export default function Invoices() {
               <div style={{ gridColumn: '1 / -1' }}>
                 <button type="submit" style={{
                   background: 'var(--color-accent)',
-                  color: '#fff',
+                  color: 'var(--color-on-accent)',
                   border: 'none',
                   borderRadius: 'var(--radius-control)',
                   padding: '9px 18px',

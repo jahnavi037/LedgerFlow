@@ -16,6 +16,12 @@
   --radius-card:           12px;
   --shadow-card:           0 1px 4px rgba(0, 0, 0, 0.08);
   --transition-default:    150ms ease-out;
+  /* Translucent sidebar/toolbar background — light mode */
+  --color-surface-blur:    rgba(245, 245, 247, 0.85);
+  /* Text color on filled accent buttons */
+  --color-on-accent:       #FFFFFF;
+  /* Soft active-nav tint that tracks the accent token */
+  --color-nav-active-bg:   color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,6 +33,8 @@
     --color-separator:      rgba(255, 255, 255, 0.10);
     --color-accent:         #409CFF;
     --color-green:          #30D158;
+    /* Translucent sidebar/toolbar background — dark mode */
+    --color-surface-blur:   rgba(28, 28, 30, 0.85);
   }
 }
 

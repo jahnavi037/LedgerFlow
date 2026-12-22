@@ -114,12 +114,12 @@ export default function Dashboard() {
                         <div style={{
                           width: `${collectedPct}%`,
                           background: 'var(--color-green)',
-                          transition: 'width 400ms ease-out',
+                          transition: 'width 200ms ease-out',
                         }} />
                         <div style={{
                           width: `${outstandingPct}%`,
                           background: 'var(--color-orange)',
-                          transition: 'width 400ms ease-out',
+                          transition: 'width 200ms ease-out',
                         }} />
                       </>
                     )}

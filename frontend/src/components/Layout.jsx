@@ -176,7 +176,7 @@ function SidebarContent({ onClose }) {
                   fontSize: '14px',
                   fontWeight: isActive ? '500' : '400',
                   color: isActive ? 'var(--color-accent)' : 'var(--color-text)',
-                  background: isActive ? 'rgba(0, 102, 204, 0.08)' : 'transparent',
+                  background: isActive ? 'var(--color-nav-active-bg)' : 'transparent',
                   textDecoration: 'none',
                   transition: 'background var(--transition-default), color var(--transition-default)',
                   marginBottom: '1px',
@@ -232,8 +232,8 @@ export default function Layout() {
     position: 'sticky',
     top: 0,
     overflowY: 'auto',
-    // Translucent blur with solid fallback
-    background: 'rgba(255, 255, 255, 0.85)',
+    // Translucent blur with solid fallback; uses token that adapts to dark mode
+    background: 'var(--color-surface-blur)',
     backdropFilter: 'blur(20px)',
     WebkitBackdropFilter: 'blur(20px)',
     borderRight: '1px solid var(--color-separator)',
@@ -262,7 +262,7 @@ export default function Layout() {
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '0 16px',
-        background: 'rgba(255,255,255,0.9)',
+        background: 'var(--color-surface-blur)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
         borderBottom: '1px solid var(--color-separator)',

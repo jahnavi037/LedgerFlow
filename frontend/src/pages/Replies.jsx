@@ -90,7 +90,7 @@ export default function Replies() {
                 borderRight: i < tabDefs.length - 1 ? '1px solid var(--color-separator)' : 'none',
                 cursor: 'pointer',
                 background: tab === t.id ? 'var(--color-accent)' : 'var(--color-surface)',
-                color: tab === t.id ? '#fff' : 'var(--color-text)',
+                color: tab === t.id ? 'var(--color-on-accent)' : 'var(--color-text)',
                 transition: 'background var(--transition-default), color var(--transition-default)',
               }}
             >

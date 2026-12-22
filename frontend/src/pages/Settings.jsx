@@ -116,7 +116,7 @@ export default function Settings() {
               onClick={handleSave}
               style={{
                 background: 'var(--color-accent)',
-                color: '#fff',
+                color: 'var(--color-on-accent)',
                 border: 'none',
                 borderRadius: 'var(--radius-control)',
                 padding: '9px 16px',

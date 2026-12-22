@@ -237,7 +237,7 @@ export default function Payments() {
               <div style={{ gridColumn: '1 / -1' }}>
                 <button type="submit" style={{
                   background: 'var(--color-accent)',
-                  color: '#fff',
+                  color: 'var(--color-on-accent)',
                   border: 'none',
                   borderRadius: 'var(--radius-control)',
                   padding: '9px 18px',
