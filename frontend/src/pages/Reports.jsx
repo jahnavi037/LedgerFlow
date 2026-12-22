@@ -3,22 +3,34 @@ import { getDashboardSummary, getOverdue, getAttentionReplies, getErrors } from 
 import StatCard from '../components/StatCard'
 import Table from '../components/Table'
 import Badge from '../components/Badge'
+import PageHeader from '../components/PageHeader'
+import LoadingSkeleton from '../components/LoadingSkeleton'
+import ErrorBanner from '../components/ErrorBanner'
 
 const overdueColumns = [
   { key: 'invoice_no',  label: 'Invoice No' },
   { key: 'customer_id', label: 'Customer' },
-  { key: 'due_date',    label: 'Due Date' },
-  { key: 'balance',     label: 'Balance', render: r => `₹${r.balance}` },
+  { key: 'due_date',    label: 'Due Date', tabular: true },
+  { key: 'balance',     label: 'Balance', align: 'right', tabular: true, render: r => `₹${r.balance}` },
 ]
 
 const errorColumns = [
-  { key: 'id',          label: 'ID' },
+  { key: 'id',          label: 'ID', tabular: true },
   { key: 'source',      label: 'Source' },
   { key: 'file_or_ref', label: 'Reference' },
   { key: 'reason',      label: 'Reason' },
-  { key: 'time',        label: 'Time',
+  { key: 'time',        label: 'Time', tabular: true,
     render: r => r.time ? new Date(r.time).toLocaleString() : '—' },
 ]
+
+const sectionHeadStyle = {
+  margin: '0 0 12px',
+  fontSize: '13px',
+  fontWeight: '600',
+  color: 'var(--color-text-secondary)',
+  textTransform: 'uppercase',
+  letterSpacing: '0.07em',
+}
 
 export default function Reports() {
   const [summary,  setSummary]  = useState(null)
@@ -42,22 +54,21 @@ export default function Reports() {
   }, [])
 
   return (
-    <div className="space-y-8">
-      <h2 className="text-xl font-bold">Reports</h2>
+    <div>
+      <PageHeader title="Reports" />
 
-      {loading && <p className="text-sm text-gray-400">Loading report data…</p>}
-      {loadErr && (
-        <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{loadErr}</div>
-      )}
+      {loadErr && <ErrorBanner message={loadErr} onDismiss={() => setLoadErr('')} />}
+      {loading && <LoadingSkeleton rows={6} columns={4} />}
 
       {!loading && !loadErr && (
-        <>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+
           {summary && (
             <section>
-              <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">Financial Overview</h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <h2 style={sectionHeadStyle}>Financial Overview</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}>
                 <StatCard label="Total Collected"  value={`₹${summary.total_collected}`}  color="green" />
-                <StatCard label="Outstanding"      value={`₹${summary.total_outstanding}`} color="yellow" />
+                <StatCard label="Outstanding"      value={`₹${summary.total_outstanding}`} color="orange" />
                 <StatCard label="Overdue Amount"   value={`₹${summary.overdue_amount}`}    color="red" />
                 <StatCard label="Overdue Invoices" value={summary.overdue_count}            color="red" />
               </div>
@@ -65,43 +76,47 @@ export default function Reports() {
           )}
 
           <section>
-            <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">
-              Overdue Invoices ({overdue.length})
-            </h3>
-            <Table columns={overdueColumns} rows={overdue} emptyMessage="No overdue invoices. ✅" />
+            <h2 style={sectionHeadStyle}>Overdue Invoices ({overdue.length})</h2>
+            <Table columns={overdueColumns} rows={overdue} emptyMessage="No overdue invoices." />
           </section>
 
           <section>
-            <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">
-              Replies Needing Attention ({replies.length})
-            </h3>
-            <div className="space-y-3">
-              {replies.length === 0 ? (
-                <p className="text-sm text-gray-400">No replies need your attention. ✅</p>
-              ) : (
-                replies.map(r => (
-                  <div key={r.id} className="bg-white border border-gray-200 rounded-xl p-4 text-sm">
-                    <div className="flex justify-between items-start">
-                      <span className="font-medium">{r.sender_email}</span>
+            <h2 style={sectionHeadStyle}>Replies Needing Attention ({replies.length})</h2>
+            {replies.length === 0 ? (
+              <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)' }}>No replies need your attention.</p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {replies.map(r => (
+                  <div key={r.id} style={{
+                    background: 'var(--color-surface)',
+                    borderRadius: 'var(--radius-card)',
+                    boxShadow: 'var(--shadow-card)',
+                    border: '1px solid var(--color-separator)',
+                    padding: '14px 16px',
+                    fontSize: '13px',
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                      <span style={{ fontWeight: '500', color: 'var(--color-text)' }}>{r.sender_email}</span>
                       <Badge value={r.category} />
                     </div>
-                    <p className="text-gray-600 mt-1">{r.customer_intention}</p>
+                    <p style={{ margin: '6px 0 0', color: 'var(--color-text-secondary)' }}>{r.customer_intention}</p>
                     {r.invoice_number && (
-                      <p className="text-xs text-gray-400 mt-1">Invoice: {r.invoice_number}</p>
+                      <p className="tabular" style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--color-text-secondary)' }}>
+                        Invoice: {r.invoice_number}
+                      </p>
                     )}
                   </div>
-                ))
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </section>
 
           <section>
-            <h3 className="text-sm font-semibold text-gray-500 uppercase mb-3">
-              Workflow Errors ({errors.length})
-            </h3>
-            <Table columns={errorColumns} rows={errors} emptyMessage="No errors logged. ✅" />
+            <h2 style={sectionHeadStyle}>Workflow Errors ({errors.length})</h2>
+            <Table columns={errorColumns} rows={errors} emptyMessage="No errors logged." />
           </section>
-        </>
+
+        </div>
       )}
     </div>
   )

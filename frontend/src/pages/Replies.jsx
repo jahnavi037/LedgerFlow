@@ -2,23 +2,41 @@ import { useEffect, useState } from 'react'
 import { getReplies, getAttentionReplies } from '../api'
 import Table from '../components/Table'
 import Badge from '../components/Badge'
+import PageHeader from '../components/PageHeader'
+import LoadingSkeleton from '../components/LoadingSkeleton'
+import ErrorBanner from '../components/ErrorBanner'
 
 const columns = [
-  { key: 'id',           label: 'ID' },
+  { key: 'id',           label: 'ID', tabular: true },
   { key: 'sender_email', label: 'Sender' },
   { key: 'subject',      label: 'Subject' },
-  { key: 'invoice_number', label: 'Invoice' },
+  { key: 'invoice_number', label: 'Invoice', tabular: true },
   { key: 'category',     label: 'Category',
     render: r => <Badge value={r.category} /> },
   { key: 'confidence',   label: 'Confidence',
     render: r => <Badge value={r.confidence} /> },
   { key: 'requires_owner_attention', label: 'Attention',
     render: r => r.requires_owner_attention
-      ? <span className="text-red-600 font-semibold text-xs">⚠️ Yes</span>
-      : <span className="text-gray-400 text-xs">No</span> },
+      ? <span style={{ color: 'var(--color-red)', fontWeight: '600', fontSize: '12px' }}>Yes</span>
+      : <span style={{ color: 'var(--color-text-secondary)', fontSize: '12px' }}>No</span> },
   { key: 'customer_intention', label: 'Intention' },
-  { key: 'created_at',   label: 'Received',
+  { key: 'created_at',   label: 'Received', tabular: true,
     render: r => r.created_at ? new Date(r.created_at).toLocaleString() : '—' },
+]
+
+const tabDefs = [
+  { id: 'all',       label: 'All Replies' },
+  { id: 'attention', label: 'Needs Attention' },
+]
+
+const categoryOptions = [
+  { value: '', label: 'All Categories' },
+  { value: 'payment_claim',   label: 'Payment claim' },
+  { value: 'payment_promise', label: 'Payment promise' },
+  { value: 'payment_delay',   label: 'Payment delay' },
+  { value: 'invoice_dispute', label: 'Invoice dispute' },
+  { value: 'general_enquiry', label: 'General enquiry' },
+  { value: 'other',           label: 'Other' },
 ]
 
 export default function Replies() {
@@ -43,39 +61,78 @@ export default function Replies() {
   useEffect(() => { load() }, [tab, catFilter])
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-bold">Customer Replies</h2>
+    <div>
+      <PageHeader title="Customer Replies" />
 
-      <div className="flex gap-2 items-center flex-wrap">
-        {['all','attention'].map(t => (
-          <button key={t}
-            onClick={() => { setTab(t); setCat('') }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ` +
-              (tab === t ? 'bg-indigo-600 text-white' : 'bg-white border border-gray-200 text-gray-600')}
-          >
-            {t === 'all' ? '📬 All Replies' : '⚠️ Needs Attention'}
-          </button>
-        ))}
+      {/* Segmented control + category filter */}
+      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '16px' }}>
+        <div
+          role="tablist"
+          aria-label="Reply tabs"
+          style={{
+            display: 'inline-flex',
+            borderRadius: 'var(--radius-control)',
+            overflow: 'hidden',
+            border: '1px solid var(--color-separator)',
+          }}
+        >
+          {tabDefs.map((t, i) => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => { setTab(t.id); setCat('') }}
+              style={{
+                padding: '7px 14px',
+                fontSize: '13px',
+                fontWeight: '500',
+                border: 'none',
+                borderRight: i < tabDefs.length - 1 ? '1px solid var(--color-separator)' : 'none',
+                cursor: 'pointer',
+                background: tab === t.id ? 'var(--color-accent)' : 'var(--color-surface)',
+                color: tab === t.id ? '#fff' : 'var(--color-text)',
+                transition: 'background var(--transition-default), color var(--transition-default)',
+              }}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
         {tab === 'all' && (
-          <select
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm ml-2"
-            value={catFilter} onChange={e => setCat(e.target.value)}
-          >
-            <option value="">All Categories</option>
-            <option value="payment_claim">payment_claim</option>
-            <option value="payment_promise">payment_promise</option>
-            <option value="payment_delay">payment_delay</option>
-            <option value="invoice_dispute">invoice_dispute</option>
-            <option value="general_enquiry">general_enquiry</option>
-            <option value="other">other</option>
-          </select>
+          <div>
+            <label htmlFor="reply-cat-filter" style={{
+              fontSize: '11px',
+              fontWeight: '500',
+              color: 'var(--color-text-secondary)',
+              marginRight: '6px',
+            }}>
+              Category:
+            </label>
+            <select
+              id="reply-cat-filter"
+              value={catFilter}
+              onChange={e => setCat(e.target.value)}
+              style={{
+                border: '1px solid var(--color-separator)',
+                borderRadius: 'var(--radius-control)',
+                padding: '7px 10px',
+                fontSize: '13px',
+                color: 'var(--color-text)',
+                background: 'var(--color-surface)',
+                outline: 'none',
+              }}
+            >
+              {categoryOptions.map(o => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </div>
         )}
       </div>
 
-      {loading && <p className="text-sm text-gray-400">Loading replies…</p>}
-      {loadErr && (
-        <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{loadErr}</div>
-      )}
+      {loadErr && <ErrorBanner message={loadErr} onDismiss={() => setLoadErr('')} />}
+      {loading && <LoadingSkeleton rows={5} columns={9} />}
 
       {!loading && !loadErr && (
         <Table columns={columns} rows={rows} emptyMessage="No replies found." />

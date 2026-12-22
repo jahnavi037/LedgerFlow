@@ -2,31 +2,40 @@ import { useEffect, useState } from 'react'
 import { getDueSoon, getOverdue, getReminders } from '../api'
 import Table from '../components/Table'
 import Badge from '../components/Badge'
+import PageHeader from '../components/PageHeader'
+import LoadingSkeleton from '../components/LoadingSkeleton'
+import ErrorBanner from '../components/ErrorBanner'
 
 const invoiceColumns = [
   { key: 'invoice_no',  label: 'Invoice No' },
   { key: 'customer_id', label: 'Customer' },
-  { key: 'due_date',    label: 'Due Date' },
-  { key: 'balance',     label: 'Balance', render: r => `₹${r.balance}` },
+  { key: 'due_date',    label: 'Due Date', tabular: true },
+  { key: 'balance',     label: 'Balance', align: 'right', tabular: true, render: r => `₹${r.balance}` },
   { key: 'status',      label: 'Status',  render: r => <Badge value={r.status} /> },
 ]
 
 const reminderColumns = [
-  { key: 'id',         label: 'ID' },
-  { key: 'invoice_id', label: 'Invoice ID' },
+  { key: 'id',         label: 'ID', tabular: true },
+  { key: 'invoice_id', label: 'Invoice ID', tabular: true },
   { key: 'channel',    label: 'Channel' },
   { key: 'result',     label: 'Result' },
-  { key: 'sent_on',    label: 'Sent On',
+  { key: 'sent_on',    label: 'Sent On', tabular: true,
     render: r => r.sent_on ? new Date(r.sent_on).toLocaleString() : '—' },
 ]
 
+const tabDefs = [
+  { id: 'overdue',  label: 'Overdue' },
+  { id: 'due_soon', label: 'Due Soon' },
+  { id: 'history',  label: 'History' },
+]
+
 export default function Reminders() {
-  const [dueSoon, setDueSoon]       = useState([])
-  const [overdue, setOverdue]       = useState([])
-  const [history, setHistory]       = useState([])
-  const [loading, setLoading]       = useState(true)
-  const [loadErr, setLoadErr]       = useState('')
-  const [tab, setTab]               = useState('overdue')
+  const [dueSoon, setDueSoon] = useState([])
+  const [overdue, setOverdue] = useState([])
+  const [history, setHistory] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadErr, setLoadErr] = useState('')
+  const [tab, setTab]         = useState('overdue')
 
   useEffect(() => {
     setLoading(true)
@@ -40,35 +49,62 @@ export default function Reminders() {
       .finally(() => setLoading(false))
   }, [])
 
-  const tabs = [
-    { id: 'overdue',  label: `🔴 Overdue (${overdue.length})` },
-    { id: 'due_soon', label: `🟡 Due Soon (${dueSoon.length})` },
-    { id: 'history',  label: '📋 History' },
-  ]
+  const countFor = { overdue: overdue.length, due_soon: dueSoon.length, history: history.length }
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-bold">Reminders</h2>
+    <div>
+      <PageHeader title="Reminders" />
 
-      {loading && <p className="text-sm text-gray-400">Loading reminders…</p>}
-      {loadErr && (
-        <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{loadErr}</div>
-      )}
+      {loadErr && <ErrorBanner message={loadErr} onDismiss={() => setLoadErr('')} />}
+
+      {/* Segmented control */}
+      <div
+        role="tablist"
+        aria-label="Reminder tabs"
+        style={{
+          display: 'inline-flex',
+          marginBottom: '16px',
+          borderRadius: 'var(--radius-control)',
+          overflow: 'hidden',
+          border: '1px solid var(--color-separator)',
+        }}
+      >
+        {tabDefs.map((t, i) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setTab(t.id)}
+            style={{
+              padding: '7px 14px',
+              fontSize: '13px',
+              fontWeight: '500',
+              border: 'none',
+              borderRight: i < tabDefs.length - 1 ? '1px solid var(--color-separator)' : 'none',
+              cursor: 'pointer',
+              background: tab === t.id ? 'var(--color-accent)' : 'var(--color-surface)',
+              color: tab === t.id ? '#fff' : 'var(--color-text)',
+              transition: 'background var(--transition-default), color var(--transition-default)',
+            }}
+          >
+            {t.label}
+            {!loading && (
+              <span style={{
+                marginLeft: '6px',
+                fontSize: '11px',
+                opacity: 0.75,
+              }}>
+                ({countFor[t.id]})
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {loading && <LoadingSkeleton rows={5} columns={5} />}
 
       {!loading && !loadErr && (
         <>
-          <div className="flex gap-2">
-            {tabs.map(t => (
-              <button key={t.id}
-                onClick={() => setTab(t.id)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ` +
-                  (tab === t.id ? 'bg-indigo-600 text-white' : 'bg-white border border-gray-200 text-gray-600')}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
           {tab === 'overdue'  && <Table columns={invoiceColumns}  rows={overdue}  emptyMessage="No overdue invoices." />}
           {tab === 'due_soon' && <Table columns={invoiceColumns}  rows={dueSoon}  emptyMessage="No invoices due soon." />}
           {tab === 'history'  && <Table columns={reminderColumns} rows={history}  emptyMessage="No reminder history." />}

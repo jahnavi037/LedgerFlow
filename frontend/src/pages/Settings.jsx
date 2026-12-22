@@ -1,6 +1,41 @@
 import { useState, useEffect } from 'react'
 import { setApiKey, clearApiKey } from '../api'
 import { getDashboardSummary } from '../api'
+import PageHeader from '../components/PageHeader'
+
+const inputStyle = {
+  width: '100%',
+  border: '1px solid var(--color-separator)',
+  borderRadius: 'var(--radius-control)',
+  padding: '9px 12px',
+  fontSize: '13px',
+  color: 'var(--color-text)',
+  background: 'var(--color-bg)',
+  outline: 'none',
+  fontFamily: 'monospace',
+}
+
+const cardStyle = {
+  background: 'var(--color-surface)',
+  borderRadius: 'var(--radius-card)',
+  boxShadow: 'var(--shadow-card)',
+  border: '1px solid var(--color-separator)',
+  padding: '20px',
+}
+
+const sectionTitleStyle = {
+  margin: '0 0 4px',
+  fontSize: '14px',
+  fontWeight: '600',
+  color: 'var(--color-text)',
+}
+
+const bodyTextStyle = {
+  margin: '0 0 12px',
+  fontSize: '12px',
+  color: 'var(--color-text-secondary)',
+  lineHeight: '1.5',
+}
 
 export default function Settings() {
   const [key,     setKey]     = useState('')
@@ -29,73 +64,153 @@ export default function Settings() {
     setTesting(true); setResult('')
     try {
       await getDashboardSummary()
-      setResult('✅ Connection successful. API key is valid.')
+      setResult({ ok: true, text: 'Connection successful. API key is valid.' })
     } catch (e) {
       const status = e.response?.status
-      if (status === 401) setResult('❌ 401 – Invalid or missing API key.')
-      else if (status === 500) setResult('❌ 500 – API authentication not configured on server.')
-      else setResult(`❌ Error: ${e.message}`)
+      if (status === 401)      setResult({ ok: false, text: '401 – Invalid or missing API key.' })
+      else if (status === 500) setResult({ ok: false, text: '500 – API authentication not configured on server.' })
+      else                     setResult({ ok: false, text: `Error: ${e.message}` })
     }
     setTesting(false)
   }
 
   return (
-    <div className="max-w-lg space-y-6">
-      <h2 className="text-xl font-bold">Settings</h2>
+    <div style={{ maxWidth: '520px' }}>
+      <PageHeader title="Settings" />
 
-      <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
-        <h3 className="text-sm font-semibold text-gray-700">API Key</h3>
-        <p className="text-xs text-gray-500">
-          Your key is stored only in your browser's localStorage. It is never sent anywhere except
-          to your FastAPI backend as the <code className="bg-gray-100 px-1 rounded">X-API-Key</code> header.
-        </p>
-        <input
-          type="password"
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono"
-          placeholder="Paste your API key here"
-          value={key}
-          onChange={e => setKey(e.target.value)}
-        />
-        <div className="flex gap-3">
-          <button
-            onClick={handleSave}
-            className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm"
-          >
-            {saved ? '✅ Saved' : 'Save Key'}
-          </button>
-          <button
-            onClick={handleTest}
-            disabled={testing}
-            className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm"
-          >
-            {testing ? 'Testing…' : 'Test Connection'}
-          </button>
-          <button
-            onClick={handleClear}
-            className="text-red-500 text-sm px-2"
-          >
-            Clear
-          </button>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+
+        {/* API Key card */}
+        <div style={cardStyle}>
+          <h2 style={sectionTitleStyle}>API Key</h2>
+          <p style={bodyTextStyle}>
+            Your key is stored only in your browser's localStorage. It is never sent anywhere
+            except to your FastAPI backend as the{' '}
+            <code style={{ background: 'var(--color-bg)', padding: '1px 5px', borderRadius: '4px', fontSize: '11px' }}>X-API-Key</code>{' '}
+            header.
+          </p>
+
+          <label htmlFor="settings-api-key" style={{
+            display: 'block',
+            fontSize: '11px',
+            fontWeight: '500',
+            color: 'var(--color-text-secondary)',
+            marginBottom: '6px',
+            textTransform: 'uppercase',
+            letterSpacing: '0.05em',
+          }}>
+            API Key
+          </label>
+          <input
+            id="settings-api-key"
+            type="password"
+            style={inputStyle}
+            placeholder="Paste your API key here"
+            value={key}
+            onChange={e => setKey(e.target.value)}
+            aria-label="API key"
+          />
+
+          <div style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
+            <button
+              onClick={handleSave}
+              style={{
+                background: 'var(--color-accent)',
+                color: '#fff',
+                border: 'none',
+                borderRadius: 'var(--radius-control)',
+                padding: '9px 16px',
+                fontSize: '13px',
+                fontWeight: '500',
+                cursor: 'pointer',
+              }}
+            >
+              {saved ? '✓ Saved' : 'Save Key'}
+            </button>
+            <button
+              onClick={handleTest}
+              disabled={testing}
+              style={{
+                background: 'var(--color-bg)',
+                color: 'var(--color-text)',
+                border: '1px solid var(--color-separator)',
+                borderRadius: 'var(--radius-control)',
+                padding: '9px 16px',
+                fontSize: '13px',
+                fontWeight: '500',
+                cursor: testing ? 'not-allowed' : 'pointer',
+                opacity: testing ? 0.6 : 1,
+              }}
+            >
+              {testing ? 'Testing…' : 'Test Connection'}
+            </button>
+            <button
+              onClick={handleClear}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                fontSize: '13px',
+                color: 'var(--color-red)',
+                padding: '9px 8px',
+              }}
+            >
+              Clear
+            </button>
+          </div>
+
+          {result && (
+            <p style={{
+              marginTop: '10px',
+              fontSize: '12px',
+              color: result.ok ? 'var(--color-green)' : 'var(--color-red)',
+            }}>
+              {result.ok ? '✓ ' : '✕ '}{result.text}
+            </p>
+          )}
         </div>
-        {result && (
-          <p className="text-sm">{result}</p>
-        )}
-      </div>
 
-      <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-2">
-        <h3 className="text-sm font-semibold text-gray-700">Backend URL</h3>
-        <p className="text-xs text-gray-500">
-          Set <code className="bg-gray-100 px-1 rounded">VITE_API_BASE_URL</code> in a <code className="bg-gray-100 px-1 rounded">.env</code> file.
-          Defaults to <code className="bg-gray-100 px-1 rounded">http://localhost:8000</code> when not set.
-        </p>
-        <code className="block bg-gray-50 border border-gray-200 rounded-lg p-3 text-xs">
-          VITE_API_BASE_URL=https://your-production-api.com
-        </code>
-      </div>
+        {/* Backend URL card */}
+        <div style={cardStyle}>
+          <h2 style={sectionTitleStyle}>Backend URL</h2>
+          <p style={bodyTextStyle}>
+            Set{' '}
+            <code style={{ background: 'var(--color-bg)', padding: '1px 5px', borderRadius: '4px', fontSize: '11px' }}>VITE_API_BASE_URL</code>{' '}
+            in a{' '}
+            <code style={{ background: 'var(--color-bg)', padding: '1px 5px', borderRadius: '4px', fontSize: '11px' }}>.env</code>{' '}
+            file. Defaults to{' '}
+            <code style={{ background: 'var(--color-bg)', padding: '1px 5px', borderRadius: '4px', fontSize: '11px' }}>http://localhost:8000</code>{' '}
+            when not set.
+          </p>
+          <code style={{
+            display: 'block',
+            background: 'var(--color-bg)',
+            border: '1px solid var(--color-separator)',
+            borderRadius: 'var(--radius-control)',
+            padding: '10px 12px',
+            fontSize: '12px',
+            color: 'var(--color-text)',
+            fontFamily: 'monospace',
+          }}>
+            VITE_API_BASE_URL=https://your-production-api.com
+          </code>
+        </div>
 
-      <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-xs text-yellow-800">
-        <strong>Security reminder:</strong> This frontend is for the owner only. Do not share your API key.
-        Before production, replace the API key with proper login authentication.
+        {/* Security reminder */}
+        <div style={{
+          background: 'rgba(255,149,0,0.08)',
+          border: '1px solid rgba(255,149,0,0.25)',
+          borderLeft: '4px solid var(--color-orange)',
+          borderRadius: 'var(--radius-control)',
+          padding: '12px 16px',
+          fontSize: '12px',
+          color: 'var(--color-text)',
+          lineHeight: '1.5',
+        }}>
+          <strong>Security reminder:</strong> This frontend is for the owner only. Do not share
+          your API key. Before production, replace the API key with proper login authentication.
+        </div>
+
       </div>
     </div>
   )

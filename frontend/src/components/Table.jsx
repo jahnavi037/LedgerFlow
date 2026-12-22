@@ -1,34 +1,76 @@
 export default function Table({ columns, rows, emptyMessage = 'No records found.' }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-      <table className="min-w-full text-sm">
-        <thead className="bg-gray-50 border-b border-gray-200">
+    <div style={{
+      overflowX: 'auto',
+      borderRadius: 'var(--radius-card)',
+      boxShadow: 'var(--shadow-card)',
+      background: 'var(--color-surface)',
+      border: '1px solid var(--color-separator)',
+    }}>
+      <table style={{ minWidth: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+        <thead>
           <tr>
             {columns.map((col) => (
               <th
                 key={col.key}
-                className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide"
+                style={{
+                  position: 'sticky',
+                  top: 0,
+                  background: 'var(--color-surface)',
+                  padding: '10px 16px',
+                  textAlign: col.align === 'right' ? 'right' : 'left',
+                  fontSize: '11px',
+                  fontWeight: '600',
+                  color: 'var(--color-text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  borderBottom: '1px solid var(--color-separator)',
+                  whiteSpace: 'nowrap',
+                  zIndex: 1,
+                }}
               >
                 {col.label}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody>
           {rows.length === 0 ? (
             <tr>
               <td
                 colSpan={columns.length}
-                className="px-4 py-8 text-center text-gray-400"
+                style={{
+                  padding: '32px 16px',
+                  textAlign: 'center',
+                  color: 'var(--color-text-secondary)',
+                  fontSize: '13px',
+                }}
               >
                 {emptyMessage}
               </td>
             </tr>
           ) : (
             rows.map((row, i) => (
-              <tr key={i} className="hover:bg-gray-50 transition-colors">
+              <tr
+                key={i}
+                style={{
+                  borderBottom: i < rows.length - 1 ? '1px solid var(--color-separator)' : 'none',
+                  transition: 'background var(--transition-default)',
+                }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--color-bg)'}
+                onMouseLeave={e => e.currentTarget.style.background = ''}
+              >
                 {columns.map((col) => (
-                  <td key={col.key} className="px-4 py-3 text-gray-700">
+                  <td
+                    key={col.key}
+                    className={col.tabular ? 'tabular' : undefined}
+                    style={{
+                      padding: '12px 16px',
+                      color: 'var(--color-text)',
+                      textAlign: col.align === 'right' ? 'right' : 'left',
+                      whiteSpace: col.nowrap ? 'nowrap' : undefined,
+                    }}
+                  >
                     {col.render ? col.render(row) : row[col.key] ?? '—'}
                   </td>
                 ))}

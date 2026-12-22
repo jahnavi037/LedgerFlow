@@ -2,8 +2,32 @@ import { useEffect, useState } from 'react'
 import { getPayments, recordPayment, verifyPayment, reversePayment } from '../api'
 import Table from '../components/Table'
 import Badge from '../components/Badge'
+import PageHeader from '../components/PageHeader'
+import LoadingSkeleton from '../components/LoadingSkeleton'
+import ErrorBanner from '../components/ErrorBanner'
 
 const emptyForm = { reference: '', invoice_id: '', amount: '', paid_on: '' }
+
+const inputStyle = {
+  width: '100%',
+  border: '1px solid var(--color-separator)',
+  borderRadius: 'var(--radius-control)',
+  padding: '8px 10px',
+  fontSize: '13px',
+  color: 'var(--color-text)',
+  background: 'var(--color-bg)',
+  outline: 'none',
+}
+
+const labelStyle = {
+  display: 'block',
+  fontSize: '11px',
+  fontWeight: '500',
+  color: 'var(--color-text-secondary)',
+  marginBottom: '4px',
+  textTransform: 'uppercase',
+  letterSpacing: '0.05em',
+}
 
 export default function Payments() {
   const [rows, setRows]       = useState([])
@@ -13,6 +37,7 @@ export default function Payments() {
   const [filterInv, setFI]    = useState('')
   const [msg, setMsg]         = useState('')
   const [err, setErr]         = useState('')
+  const [expanded, setExpanded] = useState(false)
 
   const load = () => {
     setLoading(true)
@@ -47,77 +72,186 @@ export default function Payments() {
   }
 
   const columns = [
-    { key: 'id',          label: 'ID' },
+    { key: 'id',          label: 'ID', tabular: true },
     { key: 'reference',   label: 'Reference' },
     { key: 'invoice_no',  label: 'Invoice' },
-    { key: 'amount',      label: 'Amount', render: r => `₹${r.amount}` },
-    { key: 'paid_on',     label: 'Paid On' },
+    { key: 'amount',      label: 'Amount', align: 'right', tabular: true, render: r => `₹${r.amount}` },
+    { key: 'paid_on',     label: 'Paid On', tabular: true },
     { key: 'verification_status', label: 'Status',
       render: r => <Badge value={r.verification_status} /> },
     { key: 'actions', label: 'Actions',
       render: r => (
-        <div className="flex gap-2">
+        <div style={{ display: 'flex', gap: '6px' }}>
           {r.verification_status === 'Pending verification' && (
-            <button onClick={() => handleVerify(r.id)}
-              className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-lg hover:bg-green-200">
+            <button
+              onClick={() => handleVerify(r.id)}
+              style={{
+                fontSize: '12px',
+                background: 'rgba(52,199,89,0.12)',
+                color: 'var(--color-green)',
+                border: '1px solid rgba(52,199,89,0.3)',
+                borderRadius: 'var(--radius-control)',
+                padding: '4px 10px',
+                cursor: 'pointer',
+                fontWeight: '500',
+              }}
+            >
               Verify
             </button>
           )}
           {r.verification_status === 'Verified' && (
-            <button onClick={() => handleReverse(r.id)}
-              className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-lg hover:bg-red-200">
+            <button
+              onClick={() => handleReverse(r.id)}
+              style={{
+                fontSize: '12px',
+                background: 'rgba(255,59,48,0.08)',
+                color: 'var(--color-red)',
+                border: '1px solid rgba(255,59,48,0.2)',
+                borderRadius: 'var(--radius-control)',
+                padding: '4px 10px',
+                cursor: 'pointer',
+                fontWeight: '500',
+              }}
+            >
               Reverse
             </button>
           )}
         </div>
-      )
+      ),
     },
   ]
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-xl font-bold">Payments</h2>
+    <div>
+      <PageHeader title="Payments" />
 
-      <div className="flex gap-3 text-sm items-center">
-        <input className="border border-gray-300 rounded-lg px-3 py-2 w-40"
-          placeholder="Filter by Invoice ID"
-          value={filterInv} onChange={e => setFI(e.target.value)} />
-        <button className="text-gray-400 text-xs" onClick={() => setFI('')}>Clear</button>
+      {/* Prominent notice banner */}
+      <div role="note" style={{
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: '10px',
+        padding: '12px 16px',
+        marginBottom: '20px',
+        background: 'rgba(255,149,0,0.08)',
+        border: '1px solid rgba(255,149,0,0.25)',
+        borderLeft: '4px solid var(--color-orange)',
+        borderRadius: 'var(--radius-control)',
+        fontSize: '13px',
+        color: 'var(--color-text)',
+      }}>
+        <span aria-hidden="true" style={{ fontSize: '16px', lineHeight: 1.3, flexShrink: 0 }}>⚠</span>
+        <span>
+          <strong>Recording a payment does not update the invoice balance.</strong>{' '}
+          Use <strong>Verify</strong> to apply it.
+        </span>
       </div>
 
-      {msg && <p className="text-green-600 text-sm">{msg}</p>}
-      {err && <p className="text-red-600 text-sm">{err}</p>}
+      {/* Filter */}
+      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '16px' }}>
+        <label htmlFor="pay-filter-inv" style={{ fontSize: '13px', color: 'var(--color-text-secondary)' }}>
+          Invoice ID:
+        </label>
+        <input
+          id="pay-filter-inv"
+          style={{ ...inputStyle, width: '140px' }}
+          placeholder="Filter by Invoice ID"
+          value={filterInv}
+          onChange={e => setFI(e.target.value)}
+        />
+        {filterInv && (
+          <button onClick={() => setFI('')} style={{
+            background: 'none', border: 'none', cursor: 'pointer',
+            fontSize: '12px', color: 'var(--color-text-secondary)',
+          }}>
+            Clear
+          </button>
+        )}
+      </div>
 
-      {loading && <p className="text-sm text-gray-400">Loading payments…</p>}
-      {loadErr && (
-        <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{loadErr}</div>
-      )}
+      {msg && <p style={{ fontSize: '13px', color: 'var(--color-green)', marginBottom: '12px' }}>{msg}</p>}
+      {err && <p style={{ fontSize: '13px', color: 'var(--color-red)', marginBottom: '12px' }}>{err}</p>}
+
+      {loadErr && <ErrorBanner message={loadErr} onDismiss={() => setLoadErr('')} />}
+      {loading && <LoadingSkeleton rows={5} columns={7} />}
 
       {!loading && !loadErr && (
         <Table columns={columns} rows={rows} emptyMessage="No payments found." />
       )}
 
-      <details className="bg-white border border-gray-200 rounded-xl p-4">
-        <summary className="cursor-pointer text-sm font-semibold text-indigo-700">+ Record Payment</summary>
-        <p className="text-xs text-yellow-700 bg-yellow-50 rounded-lg p-2 mt-3">
-          ⚠️ Recording a payment does not update the invoice balance. A payment must be manually verified first.
-        </p>
-        <form onSubmit={handleCreate} className="mt-3 grid grid-cols-2 gap-3 text-sm">
-          {[
-            ['reference','Reference / UTR'],['invoice_id','Invoice ID'],
-            ['amount','Amount'],['paid_on','Paid On (YYYY-MM-DD)']
-          ].map(([f, label]) => (
-            <div key={f}>
-              <label className="block text-xs text-gray-500 mb-1">{label}</label>
-              <input className="w-full border border-gray-300 rounded-lg px-3 py-2"
-                value={form[f]} onChange={e => setForm({...form, [f]: e.target.value})} />
-            </div>
-          ))}
-          <div className="col-span-2">
-            <button className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm">Record</button>
+      {/* Record payment card */}
+      <div style={{
+        marginTop: '24px',
+        background: 'var(--color-surface)',
+        borderRadius: 'var(--radius-card)',
+        boxShadow: 'var(--shadow-card)',
+        border: '1px solid var(--color-separator)',
+        overflow: 'hidden',
+      }}>
+        <button
+          onClick={() => setExpanded(v => !v)}
+          aria-expanded={expanded}
+          style={{
+            width: '100%',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            padding: '14px 16px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            fontSize: '14px',
+            fontWeight: '500',
+            color: 'var(--color-accent)',
+            textAlign: 'left',
+          }}
+        >
+          <span aria-hidden="true" style={{ fontSize: '16px', lineHeight: 1 }}>{expanded ? '−' : '+'}</span>
+          Record Payment
+        </button>
+
+        {expanded && (
+          <div style={{ padding: '0 16px 16px', borderTop: '1px solid var(--color-separator)' }}>
+            <form onSubmit={handleCreate} style={{
+              marginTop: '16px',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+              gap: '12px',
+            }}>
+              {[
+                ['reference', 'Reference / UTR'],
+                ['invoice_id', 'Invoice ID'],
+                ['amount', 'Amount'],
+                ['paid_on', 'Paid On (YYYY-MM-DD)'],
+              ].map(([f, lbl]) => (
+                <div key={f}>
+                  <label htmlFor={`pay-${f}`} style={labelStyle}>{lbl}</label>
+                  <input
+                    id={`pay-${f}`}
+                    style={inputStyle}
+                    value={form[f]}
+                    onChange={e => setForm({ ...form, [f]: e.target.value })}
+                  />
+                </div>
+              ))}
+
+              <div style={{ gridColumn: '1 / -1' }}>
+                <button type="submit" style={{
+                  background: 'var(--color-accent)',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: 'var(--radius-control)',
+                  padding: '9px 18px',
+                  fontSize: '13px',
+                  fontWeight: '500',
+                  cursor: 'pointer',
+                }}>
+                  Record
+                </button>
+              </div>
+            </form>
           </div>
-        </form>
-      </details>
+        )}
+      </div>
     </div>
   )
 }
