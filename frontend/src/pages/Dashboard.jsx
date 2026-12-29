@@ -1,206 +1,68 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getDashboardSummary } from '../api'
-import StatCard from '../components/StatCard'
-import PageHeader from '../components/PageHeader'
-import LoadingSkeleton from '../components/LoadingSkeleton'
-import ErrorBanner from '../components/ErrorBanner'
+import '../ledgerflow.css'
 
-function FlowArrow() {
+const money = (v) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(v) || 0)
+
+function Row({ to, label, hint, value, tone = '' }) {
   return (
-    <div aria-hidden="true" style={{
-      display: 'flex',
-      alignItems: 'center',
-      color: 'var(--color-text-secondary)',
-      flexShrink: 0,
-    }}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="9 18 15 12 9 6"/>
-      </svg>
-    </div>
+    <Link className="lf-row" to={to}>
+      <span>{label}<small>{hint}</small></span>
+      <strong className={tone}>{value}</strong>
+    </Link>
   )
 }
 
 export default function Dashboard() {
-  const [data, setData]       = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError]     = useState('')
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    setLoading(true)
     getDashboardSummary()
       .then(r => setData(r.data))
-      .catch(e => setError(e.response?.data?.detail ?? 'Failed to load summary'))
-      .finally(() => setLoading(false))
+      .catch(e => setError(e.response?.data?.detail ?? 'Failed to load summary. Check that the backend is running.'))
   }, [])
 
+  if (error) return <div className="lf-dash"><h2>Dashboard</h2><p className="red" role="alert">{error}</p></div>
+  if (!data) return <div className="lf-dash"><h2>Dashboard</h2><p className="lf-note">Loading…</p></div>
+
+  const total = Number(data.total_invoice_value) || 0
+  const collected = Number(data.total_collected) || 0
+  const percent = total > 0 ? Math.min(100, Math.round((collected / total) * 100)) : 0
+
   return (
-    <div>
-      <PageHeader title="Dashboard" subtitle="LedgerFlow" />
+    <div className="lf-dash">
+      <h2>Dashboard</h2>
 
-      {loading && <LoadingSkeleton rows={4} columns={4} />}
-
-      {error && (
-        <ErrorBanner message={error} onDismiss={() => setError('')} />
-      )}
-
-      {!loading && !error && data && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-
-          {/* ── Flow panel ──────────────────────────────────── */}
-          <section aria-label="Money flow">
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              flexWrap: 'wrap',
-            }}>
-              <div style={{ flex: '1 1 140px', minWidth: '120px' }}>
-                <StatCard
-                  label="Invoice Value"
-                  value={`₹${data.total_invoice_value}`}
-                  color="accent"
-                />
-              </div>
-              <FlowArrow />
-              <div style={{ flex: '1 1 140px', minWidth: '120px' }}>
-                <StatCard
-                  label="Collected"
-                  value={`₹${data.total_collected}`}
-                  color="green"
-                />
-              </div>
-              <FlowArrow />
-              <div style={{ flex: '1 1 140px', minWidth: '120px' }}>
-                <StatCard
-                  label="Outstanding"
-                  value={`₹${data.total_outstanding}`}
-                  color="orange"
-                />
-              </div>
-              <FlowArrow />
-              <div style={{ flex: '1 1 140px', minWidth: '120px' }}>
-                <StatCard
-                  label="Overdue"
-                  value={`₹${data.overdue_amount}`}
-                  sub="subset of outstanding"
-                  color="red"
-                />
-              </div>
-            </div>
-
-            {/* Proportional bar */}
-            {(() => {
-              const total = Number(data.total_invoice_value) || 0
-              const collected = Number(data.total_collected) || 0
-              const outstanding = Number(data.total_outstanding) || 0
-              const collectedPct  = total > 0 ? Math.min(100, (collected / total) * 100) : 0
-              const outstandingPct = total > 0 ? Math.min(100, (outstanding / total) * 100) : 0
-              return (
-                <div style={{ marginTop: '12px' }}>
-                  <div
-                    role="img"
-                    aria-label={`${collectedPct.toFixed(0)}% collected, ${outstandingPct.toFixed(0)}% outstanding`}
-                    style={{
-                      height: '8px',
-                      borderRadius: '999px',
-                      background: 'var(--color-separator)',
-                      overflow: 'hidden',
-                      display: 'flex',
-                    }}
-                  >
-                    {total > 0 && (
-                      <>
-                        <div style={{
-                          width: `${collectedPct}%`,
-                          background: 'var(--color-green)',
-                          transition: 'width 200ms ease-out',
-                        }} />
-                        <div style={{
-                          width: `${outstandingPct}%`,
-                          background: 'var(--color-orange)',
-                          transition: 'width 200ms ease-out',
-                        }} />
-                      </>
-                    )}
-                  </div>
-                  <div style={{
-                    display: 'flex',
-                    gap: '16px',
-                    marginTop: '6px',
-                    fontSize: '11px',
-                    color: 'var(--color-text-secondary)',
-                  }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-green)', display: 'inline-block' }} aria-hidden="true" />
-                      Collected {collectedPct.toFixed(0)}%
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-orange)', display: 'inline-block' }} aria-hidden="true" />
-                      Outstanding {outstandingPct.toFixed(0)}%
-                    </span>
-                  </div>
-                </div>
-              )
-            })()}
-          </section>
-
-          {/* ── Needs attention ─────────────────────────────── */}
-          <section aria-label="Needs attention">
-            <h2 style={{
-              margin: '0 0 12px',
-              fontSize: '13px',
-              fontWeight: '600',
-              color: 'var(--color-text-secondary)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.07em',
-            }}>
-              Needs attention
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '12px' }}>
-              <Link to="/reminders" style={{ textDecoration: 'none' }}>
-                <StatCard
-                  label="Overdue Invoices"
-                  value={data.overdue_count}
-                  sub="Tap to view reminders"
-                  color="red"
-                />
-              </Link>
-              <Link to="/replies" style={{ textDecoration: 'none' }}>
-                <StatCard
-                  label="Pending Replies"
-                  value={data.pending_owner_replies}
-                  sub="Tap to view replies"
-                  color="orange"
-                />
-              </Link>
-            </div>
-          </section>
-
-          {/* ── Remaining metrics ───────────────────────────── */}
-          <section aria-label="Overview metrics">
-            <h2 style={{
-              margin: '0 0 12px',
-              fontSize: '13px',
-              fontWeight: '600',
-              color: 'var(--color-text-secondary)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.07em',
-            }}>
-              Overview
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '12px' }}>
-              <StatCard label="Total Invoices"  value={data.total_invoices}  color="accent" />
-              <StatCard label="Total Customers" value={data.total_customers} color="grey" />
-            </div>
-          </section>
-
+      <section className="lf-hero" aria-label="Money flow">
+        <p>Still to collect</p>
+        <div className="lf-big">{money(data.total_outstanding)}</div>
+        <div className="lf-meter" role="img" aria-label={`${percent}% of invoiced value collected`}>
+          <i style={{ width: `${percent}%` }} />
         </div>
-      )}
+        <div className="lf-facts">
+          <p>Invoiced<b>{money(total)}</b></p>
+          <p>Collected ({percent}%)<b>{money(collected)}</b></p>
+          <p>Of which overdue<b>{money(data.overdue_amount)}</b></p>
+        </div>
+      </section>
 
-      {!loading && !error && !data && (
-        <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)' }}>No summary data available.</p>
-      )}
+      <div className="lf-cols">
+        <section className="lf-card">
+          <h3>Needs attention</h3>
+          <Row to="/reminders" label="Overdue invoices" hint={`${money(data.overdue_amount)} past due`}
+            value={data.overdue_count} tone={data.overdue_count > 0 ? 'red' : 'green'} />
+          <Row to="/replies" label="Pending replies" hint="Customers waiting on you"
+            value={data.pending_owner_replies} tone={data.pending_owner_replies > 0 ? 'amber' : 'green'} />
+        </section>
+        <section className="lf-card">
+          <h3>Your books</h3>
+          <Row to="/invoices" label="Invoices" hint="All invoices raised" value={data.total_invoices} />
+          <Row to="/customers" label="Customers" hint="Everyone you bill" value={data.total_customers} />
+        </section>
+      </div>
     </div>
   )
 }

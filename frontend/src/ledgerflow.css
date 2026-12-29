@@ -1,0 +1,162 @@
+.lf-shell{--bg:#f3f4f8;--card:#fff;--side:#e9ebf2;--text:#14161f;--muted:#5b6072;--line:#dfe1ea;--accent:#2457d6;--soft:#dce6ff;--green:#177a45;--amber:#9a5b00;--red:#c22f2f;
+  display:flex;min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){.lf-shell{--bg:#12141b;--card:#1c1f2a;--side:#181b24;--text:#f3f4f8;--muted:#a9aec0;--line:#2c3040;--accent:#8fb0ff;--soft:#26314f;--green:#5fd695;--amber:#ffbd5c;--red:#ff8585}}
+.lf-side{width:232px;flex:none;box-sizing:border-box;padding:24px 14px;background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto}
+.lf-brand{font-size:20px;font-weight:700;padding:0 10px}
+.lf-group{font-size:12px;color:var(--muted);margin:22px 10px 6px}
+.lf-link{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--text);font-size:14px;text-decoration:none}
+.lf-link:hover{background:var(--line)}
+.lf-link.active{background:var(--soft);color:var(--accent);font-weight:600}
+.lf-shell a:focus-visible,.lf-menu:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lf-main{flex:1;min-width:0;padding:32px clamp(16px,4vw,44px)}
+.lf-menu{display:none;margin-bottom:16px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
+@media (max-width:760px){.lf-shell{display:block}.lf-side{display:none;width:100%;height:auto;position:static}.lf-side.open{display:block}.lf-menu{display:inline-block}}
+
+.lf-dash{max-width:1100px;margin:0 auto;display:grid;gap:20px}
+.lf-dash h2{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:0}
+.lf-dash h3{font-size:16px;font-weight:600;margin:0 0 8px}
+.lf-hero{border-radius:20px;padding:clamp(20px,3vw,32px);color:#fff;background:linear-gradient(135deg,#1d3fa8,#4a2f9e)}
+.lf-hero p{margin:0;font-size:14px;color:#dbe2ff}
+.lf-hero .lf-big{font-size:clamp(36px,6vw,58px);font-weight:700;color:#fff;line-height:1.15;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.lf-meter{height:12px;border-radius:99px;background:rgba(255,255,255,.22);margin:22px 0 14px;overflow:hidden}
+.lf-meter i{display:block;height:100%;background:#6ff0ae}
+.lf-facts{display:flex;flex-wrap:wrap;gap:12px 40px}
+.lf-facts b{display:block;font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+.lf-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.lf-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.lf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);color:var(--text);text-decoration:none}
+.lf-row small{display:block;color:var(--muted)}
+.lf-row strong{font-size:24px;font-variant-numeric:tabular-nums}
+a.lf-row:hover span{color:var(--accent)}
+.red{color:var(--red)}.amber{color:var(--amber)}.green{color:var(--green)}
+.lf-note{color:var(--muted)}
+
+/* ── Page wrapper ───────────────────────────────────────── */
+.lf-page{max-width:1100px}
+.lf-page-narrow{max-width:520px}
+
+/* ── Page header ────────────────────────────────────────── */
+.lf-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.lf-header h1{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:0;color:var(--text)}
+.lf-header-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ── Cards ──────────────────────────────────────────────── */
+.lf-card-plain{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:24px;overflow:hidden}
+.lf-expand-btn{width:100%;background:none;border:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--accent);text-align:left}
+.lf-expand-body{padding:0 16px 16px;border-top:1px solid var(--line)}
+
+/* ── Forms ──────────────────────────────────────────────── */
+.lf-form-grid{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.lf-label{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.lf-label-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
+.lf-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text);background:var(--bg);outline:none;transition:border-color 150ms ease-out;font-family:inherit}
+.lf-input:focus{border-color:var(--accent)}
+.lf-input-mono{font-family:ui-monospace,monospace}
+.lf-select{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text);background:var(--bg);outline:none;font-family:inherit}
+.lf-col-full{grid-column:1 / -1}
+
+/* ── Buttons ────────────────────────────────────────────── */
+.lf-btn{border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;transition:opacity 150ms ease-out;font-family:inherit}
+.lf-btn-primary{background:var(--accent);color:#fff}
+.lf-btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.lf-btn-ghost{background:none;border:1px solid var(--line);color:var(--text);padding:8px 10px}
+.lf-btn-danger{background:none;border:none;cursor:pointer;font-size:13px;color:var(--red);padding:9px 8px}
+.lf-btn-action-green{font-size:12px;background:rgba(23,122,69,.1);color:var(--green);border:1px solid rgba(23,122,69,.25);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:500}
+.lf-btn-action-red{font-size:12px;background:rgba(194,47,47,.08);color:var(--red);border:1px solid rgba(194,47,47,.2);border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:500}
+@media (prefers-color-scheme:dark){.lf-btn-action-green{background:rgba(95,214,149,.1);border-color:rgba(95,214,149,.25)}.lf-btn-action-red{background:rgba(255,133,133,.08);border-color:rgba(255,133,133,.2)}}
+
+/* ── Segmented control (tabs) ───────────────────────────── */
+.lf-seg{display:inline-flex;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-bottom:16px}
+.lf-seg-btn{padding:7px 14px;font-size:13px;font-weight:500;border:none;border-right:1px solid var(--line);cursor:pointer;background:var(--card);color:var(--text);transition:background 150ms ease-out,color 150ms ease-out;font-family:inherit}
+.lf-seg-btn:last-child{border-right:none}
+.lf-seg-btn[aria-selected=true]{background:var(--accent);color:#fff}
+.lf-seg-count{margin-left:5px;font-size:11px;opacity:.7}
+
+/* ── Filter row ─────────────────────────────────────────── */
+.lf-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+
+/* ── Notice banner ──────────────────────────────────────── */
+.lf-notice{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;margin-bottom:20px;background:rgba(154,91,0,.08);border:1px solid rgba(154,91,0,.2);border-left:4px solid var(--amber);border-radius:8px;font-size:13px;color:var(--text)}
+@media (prefers-color-scheme:dark){.lf-notice{background:rgba(255,189,92,.06);border-color:rgba(255,189,92,.2);border-left-color:var(--amber)}}
+.lf-notice-warn{background:rgba(154,91,0,.08);border-left-color:var(--amber)}
+.lf-security{background:rgba(154,91,0,.06);border:1px solid rgba(154,91,0,.18);border-left:4px solid var(--amber);border-radius:8px;padding:12px 16px;font-size:12px;color:var(--text);line-height:1.5}
+
+/* ── Messages ───────────────────────────────────────────── */
+.lf-msg-ok{font-size:12px;color:var(--green);margin:0}
+.lf-msg-err{font-size:12px;color:var(--red);margin:0}
+.lf-msg-inline-ok{font-size:13px;color:var(--green);margin-bottom:12px}
+.lf-msg-inline-err{font-size:13px;color:var(--red);margin-bottom:12px}
+
+/* ── Error banner ───────────────────────────────────────── */
+.lf-error-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:16px;background:rgba(194,47,47,.08);border:1px solid rgba(194,47,47,.2);border-left:4px solid var(--red);border-radius:8px;font-size:13px;color:var(--text)}
+.lf-error-banner button{background:none;border:none;cursor:pointer;font-size:16px;color:var(--muted);padding:0 4px}
+
+/* ── Loading skeleton ───────────────────────────────────── */
+.lf-skeleton{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lf-skeleton-row{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px}
+.lf-skeleton-cell{height:12px;border-radius:4px;background:var(--line);flex:1;animation:lf-pulse 1.4s ease-in-out infinite}
+.lf-skeleton-cell:nth-child(2){flex:2}.lf-skeleton-cell:nth-child(3){flex:1.5}
+@keyframes lf-pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.lf-skeleton-cell{animation:none}}
+
+/* ── Table ──────────────────────────────────────────────── */
+.lf-table-wrap{overflow-x:auto;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.lf-table{min-width:100%;border-collapse:collapse;font-size:13px}
+.lf-table thead th{position:sticky;top:0;background:var(--card);padding:10px 16px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+.lf-table thead th.right{text-align:right}
+.lf-table tbody tr{border-bottom:1px solid var(--line);transition:background 150ms ease-out}
+.lf-table tbody tr:last-child{border-bottom:none}
+.lf-table tbody tr:hover{background:var(--bg)}
+.lf-table tbody td{padding:12px 16px;color:var(--text)}
+.lf-table tbody td.right{text-align:right;font-variant-numeric:tabular-nums}
+.lf-table-empty{padding:32px 16px;text-align:center;color:var(--muted);font-size:13px}
+
+/* ── Stat card ──────────────────────────────────────────── */
+.lf-stat{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 16px 20px;overflow:hidden}
+.lf-stat-bar{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:16px 0 0 16px}
+.lf-stat-label{margin:0;font-size:12px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.lf-stat-value{margin:6px 0 0;font-size:24px;font-weight:600;color:var(--text);line-height:1.1;font-variant-numeric:tabular-nums}
+.lf-stat-sub{margin:4px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lf-stat-green .lf-stat-bar{background:var(--green)}
+.lf-stat-orange .lf-stat-bar{background:var(--amber)}
+.lf-stat-red .lf-stat-bar{background:var(--red)}
+.lf-stat-accent .lf-stat-bar{background:var(--accent)}
+.lf-stat-grey .lf-stat-bar{background:var(--muted)}
+
+/* ── Badge ──────────────────────────────────────────────── */
+.lf-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap}
+.lf-badge-green{background:rgba(23,122,69,.1);color:var(--green)}
+.lf-badge-amber{background:rgba(154,91,0,.1);color:var(--amber)}
+.lf-badge-red{background:rgba(194,47,47,.1);color:var(--red)}
+.lf-badge-accent{background:rgba(36,87,214,.1);color:var(--accent)}
+.lf-badge-grey{background:rgba(91,96,114,.1);color:var(--muted)}
+@media (prefers-color-scheme:dark){
+  .lf-badge-green{background:rgba(95,214,149,.12);color:var(--green)}
+  .lf-badge-amber{background:rgba(255,189,92,.12);color:var(--amber)}
+  .lf-badge-red{background:rgba(255,133,133,.12);color:var(--red)}
+  .lf-badge-accent{background:rgba(143,176,255,.12);color:var(--accent)}
+}
+
+/* ── Reports reply card ─────────────────────────────────── */
+.lf-reply-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13px}
+.lf-reply-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.lf-reply-sender{font-weight:500;color:var(--text)}
+.lf-reply-intention{margin:6px 0 0;color:var(--muted)}
+.lf-reply-invoice{margin:4px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ── Settings code block ────────────────────────────────── */
+.lf-code{display:block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--text);font-family:ui-monospace,monospace}
+.lf-inline-code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:11px;font-family:ui-monospace,monospace}
+
+/* ── Section heading (Reports) ──────────────────────────── */
+.lf-section-head{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+
+/* ── Stats grid ─────────────────────────────────────────── */
+.lf-stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.lf-sections{display:flex;flex-direction:column;gap:32px}
+.lf-reply-list{display:flex;flex-direction:column;gap:8px}
+
+/* ── Search bar ─────────────────────────────────────────── */
+.lf-search-form{display:flex;gap:8px}
+.lf-search-input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text);background:var(--bg);outline:none;width:220px;font-family:inherit}
+.lf-search-input:focus{border-color:var(--accent)}

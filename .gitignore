@@ -25,3 +25,9 @@ dist/
 
 # VS Code / Kiro
 .vscode/
+
+# Local AI task files
+.agents/
+
+# Local frontend backups
+frontend/.backups/
